@@ -1,4 +1,4 @@
-# Western Backpacking 2026 — Wind River Alternatives
+# Western Backpacking 2026
 
 Interactive trip-planning site for a mid-August trip (Ben + Tom + Weeble, service dog),
 40–60 mi over 5–6 days. Four USFS-wilderness ranges that allow dogs and need no permit:

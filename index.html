@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Western Backpacking 2026 — Wind River Alternatives (Tom + Weeble)</title>
+<title>Western Backpacking 2026 (Tom + Weeble)</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
   integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
 <style>
@@ -25,6 +25,12 @@ main{padding:22px 0 60px}
 .tab.active small{color:#bcd3ee}
 .tab .rank{font-size:11px;color:var(--green);font-weight:700}
 .tab.active .rank{color:#7ee0a0}
+.hero{position:relative;border-radius:12px;overflow:hidden;margin:14px 0 4px;border:1px solid var(--line)}
+.hero img{width:100%;height:300px;object-fit:cover;display:block;background:#0e2a47}
+.hero .cap{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff;font-size:14px;padding:34px 16px 10px}
+.hero .cap b{font-size:16px}
+.hero .credit{display:block;font-size:11px;color:#cdd9e8;margin-top:2px}
+.hero .credit a{color:#cfe0f5}
 .cardrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:16px 0}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 13px}
 .stat b{display:block;font-size:21px}
@@ -73,7 +79,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 </head>
 <body>
 <header><div class="wrap">
-<h1>Western Backpacking 2026 — Wind River Alternatives</h1>
+<h1>Western Backpacking 2026</h1>
 <p>Mid-August · Ben + Tom + Weeble (service dog) · 40–60 mi over 5–6 days · flying from CMH.
 Priorities: solitude, high alpine, hard terrain. Four USFS-wilderness ranges that allow dogs (unlike National Park backcountry), ranked for these constraints.</p>
 </div></header>
@@ -81,6 +87,7 @@ Priorities: solitude, high alpine, hard terrain. Four USFS-wilderness ranges tha
 
 <main class="wrap">
 <div class="tabs" id="tabs"></div>
+<div id="photowrap"></div>
 <div class="cardrow" id="stats"></div>
 <div class="controls">
   <h3>Route variant — pick your trip length</h3>
@@ -130,6 +137,8 @@ Sources: USFS wilderness regs, range trail data, USGS elevations. Generated 2026
    All planning-grade. Mileages/elevations from known trail data; coords approximate. ---------- */
 const RANGES = [
 { id:"uintas", rank:"#1 pick", name:"High Uintas", state:"UT", grizzly:false, dog:"Allowed (no leash law in wilderness; voice control). Grizzly-free.",
+  photo:{url:"https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/Kings_Peak%2C_Uinta_Mountains%2C_Duchesne_County%2C_Utah%2C_USA_02.jpg/1280px-Kings_Peak%2C_Uinta_Mountains%2C_Duchesne_County%2C_Utah%2C_USA_02.jpg",cap:"Kings Peak (13,528 ft) — your Class-2 summit objective",by:"John Sowell",lic:"CC BY-SA 4.0",licurl:"https://creativecommons.org/licenses/by-sa/4.0/"},
+  links:[{t:"Ashley NF — High Uintas Wilderness",u:"https://www.fs.usda.gov/ashley"},{t:"Kings Peak weather (mountain-forecast)",u:"https://www.mountain-forecast.com/peaks/Kings-Peak"},{t:"CalTopo — pull GPX / print topo maps",u:"https://caltopo.com"}],
   center:[40.83,-110.37], zoom:11,
   season:"Mid-Aug is excellent: snow gone, water everywhere. Nuisance: mosquitoes (infamous here) are fading by mid-August but a wet year leaves some — bring a headnet. Afternoon thunderstorms; start summit day early.",
   permit:"<b>No permit, no quota, free.</b> High Uintas Wilderness (Ashley & Uinta-Wasatch-Cache NF). Self-register at the trailhead box where present. Mirror Lake Hwy corridor has a parking fee but Henrys Fork does not. Bear canister not required (black bear only) but recommended.",
@@ -170,6 +179,8 @@ const RANGES = [
   ]},
 
 { id:"bighorns", rank:"#2 pick", name:"Cloud Peak / Bighorns", state:"WY", grizzly:false, dog:"Allowed. Grizzly-free (isolated island range). Closest 'Winds granite' feel without bears.",
+  photo:{url:"https://upload.wikimedia.org/wikipedia/commons/thumb/5/57/Cloud_Peak_from_near_Tensleep_WY1.jpg/1280px-Cloud_Peak_from_near_Tensleep_WY1.jpg",cap:"Cloud Peak from near the West Tensleep trailhead",by:"Acroterion",lic:"CC BY-SA 4.0",licurl:"https://creativecommons.org/licenses/by-sa/4.0/"},
+  links:[{t:"Bighorn NF — Cloud Peak Wilderness",u:"https://www.fs.usda.gov/bighorn"},{t:"Cloud Peak weather (mountain-forecast)",u:"https://www.mountain-forecast.com/peaks/Cloud-Peak"},{t:"CalTopo — pull GPX / print topo maps",u:"https://caltopo.com"}],
   center:[44.35,-107.18], zoom:11,
   season:"Among the best-timed for mid-Aug: driest of the four (least monsoon), snow gone, bugs mostly done. Afternoon storms possible but mildest of the group.",
   permit:"<b>No permit, no quota, free.</b> Cloud Peak Wilderness (Bighorn NF). Free self-issued registration card at trailheads is requested. Black bear only — canister recommended, not required.",
@@ -204,6 +215,8 @@ const RANGES = [
   ]},
 
 { id:"beartooths", rank:"scenery pick", name:"Beartooths", state:"MT/WY", grizzly:true, dog:"Allowed, BUT grizzly country — a dog raises bear risk. Manage with strict food storage and leashing near camp.",
+  photo:{url:"https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/Cirque_%28Gardner_Lake%2C_Beartooth_Mountains%2C_Wyoming%2C_USA%29_2.jpg/1280px-Cirque_%28Gardner_Lake%2C_Beartooth_Mountains%2C_Wyoming%2C_USA%29_2.jpg",cap:"Alpine cirque on the Beartooth plateau",by:"James St. John",lic:"CC BY 2.0",licurl:"https://creativecommons.org/licenses/by/2.0/"},
+  links:[{t:"Custer Gallatin NF — Absaroka-Beartooth Wilderness",u:"https://www.fs.usda.gov/custergallatin"},{t:"Recreation.gov (regs & info)",u:"https://www.recreation.gov"},{t:"CalTopo — pull GPX / print topo maps",u:"https://caltopo.com"}],
   center:[45.10,-109.75], zoom:10,
   season:"Mid-Aug is the prime window — the high plateau holds snow into July, so this is when it's clear; bugs easing. Caveat: above treeline for miles → afternoon lightning is a serious exposure risk. Early starts daily.",
   permit:"<b>No permit, no quota, free.</b> Absaroka-Beartooth Wilderness (Custer Gallatin & Shoshone NF). <b>IGBC-approved bear canister or proper hang required-in-practice</b> (grizzly). Point-to-point routes need a car shuttle (East Rosebud ↔ Cooke City).",
@@ -237,6 +250,8 @@ const RANGES = [
   ]},
 
 { id:"sanjuans", rank:"highest, but monsoon", name:"San Juans / Weminuche", state:"CO", grizzly:false, dog:"Allowed. Grizzly-free. Talus is hard on paws — booties.",
+  photo:{url:"https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Below_Jupiter_Mountain_overlooking_Chicago_Basin_Colorado_-_panoramio.jpg/1280px-Below_Jupiter_Mountain_overlooking_Chicago_Basin_Colorado_-_panoramio.jpg",cap:"Chicago Basin beneath the Needle Mountains",by:"SFC H",lic:"CC BY 3.0",licurl:"https://creativecommons.org/licenses/by/3.0/"},
+  links:[{t:"San Juan NF — Weminuche Wilderness",u:"https://www.fs.usda.gov/sanjuan"},{t:"Durango–Silverton train (Chicago Basin access)",u:"https://www.durangotrain.com"},{t:"Sunlight Peak weather (mountain-forecast)",u:"https://www.mountain-forecast.com/peaks/Sunlight-Peak"},{t:"CalTopo — pull GPX / print topo maps",u:"https://caltopo.com"}],
   center:[37.72,-107.55], zoom:11,
   season:"WEAKEST mid-Aug timing: peak Colorado monsoon — near-daily afternoon thunderstorms with serious lightning at 12,000–14,000 ft. Doable only with disciplined alpine starts (off high ground by ~1 pm daily). Late Aug/Sept is meaningfully safer.",
   permit:"<b>No permit, no quota, free.</b> Weminuche Wilderness (San Juan & Rio Grande NF). Chicago Basin variant: access via the Durango &amp; Silverton train (Needleton stop) — <b>reserve train seats early</b>; dogs ride for a fee. Black bear — canister recommended.",
@@ -357,7 +372,15 @@ function drawInfo(){
    <div class="box permit"><h4>Permits &amp; regs <span class="pill green">no permit</span></h4>${r.permit}</div>
    <div class="box season"><h4>Mid-August conditions</h4>${r.season}</div>
    <div class="box dog"><h4>Weeble (service dog) ${r.grizzly?'<span class="pill red">grizzly</span>':'<span class="pill green">grizzly-free</span>'}</h4>${r.dog}<br><span class="note">40–60 mi on granite/talus is a lot of paw — carry booties + his food, and condition him on multi-day terrain first.</span></div>
-   <div class="box logi"><h4>Getting there from CMH</h4>${r.logi}</div>`;
+   <div class="box logi"><h4>Getting there from CMH</h4>${r.logi}</div>
+   <div class="box"><h4>Maps &amp; additional info</h4><ul>${r.links.map(l=>`<li><a href="${l.u}" target="_blank" rel="noopener">${l.t}</a></li>`).join('')}</ul></div>`;
+}
+function drawPhoto(){
+  const r=RANGES[cur.r], p=r.photo;
+  document.getElementById('photowrap').innerHTML =
+   `<div class="hero"><img loading="lazy" src="${p.url}" alt="${r.name}">
+     <div class="cap"><b>${r.name}</b> — ${p.cap}
+       <span class="credit">📷 ${p.by} · <a href="${p.licurl}" target="_blank" rel="noopener">${p.lic}</a> · via Wikimedia Commons</span></div></div>`;
 }
 function buildCmp(){
   document.getElementById('cmp').innerHTML = `<tr><th>Range</th><th>State</th><th>High pt</th><th>Grizzly</th><th>Permit</th><th>Mid-Aug</th><th>From CMH</th><th>Best for</th></tr>`+
@@ -367,7 +390,7 @@ function buildCmp(){
     <tr><td><b>San Juans / Weminuche</b></td><td>CO</td><td>14,087 (Class 2-3)</td><td class="ok">No</td><td class="ok">None</td><td class="warn">Monsoon — riskiest</td><td>DRO via DEN</td><td>Highest/hardest; save for late Aug/Sept</td></tr>`;
   document.getElementById('cmpnote').textContent="None of the four require a backcountry permit — that's the USFS-wilderness advantage (and the reason dogs are allowed). National-park routes would require permits AND ban the dog.";
 }
-function render(){ buildTabs(); buildVariants(); buildStats(); drawMap(); drawProfile(); drawItin(); drawInfo(); }
+function render(){ buildTabs(); drawPhoto(); buildVariants(); buildStats(); drawMap(); drawProfile(); drawItin(); drawInfo(); }
 buildCmp(); render();
 </script>
 </body>
