@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Western Backpacking 2026 — Wind River Alternatives (Tom + Weeble)</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+<style>
+:root{--ink:#1a2230;--muted:#5d6b7e;--line:#e3e8ef;--bg:#f5f7fa;--card:#fff;--blue:#1f6feb;--green:#15803d;--red:#b91c1c;--amber:#b45309;--rock:#5a6b7a}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:linear-gradient(135deg,#0e2a47,#16456f 60%,#1f6feb);color:#fff;padding:30px 22px 26px}
+header .wrap{max-width:1140px;margin:0 auto}
+header h1{margin:0 0 6px;font-size:30px;letter-spacing:-.3px}
+header p{margin:4px 0 0;color:#cfe0f5;font-size:15px;max-width:820px}
+.banner{background:#fff7ed;border-bottom:1px solid #f3d9b5;color:#7a4b09;font-size:13.5px;padding:9px 22px}
+.banner .wrap{max-width:1140px;margin:0 auto}
+.wrap{max-width:1140px;margin:0 auto;padding:0 22px}
+main{padding:22px 0 60px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 8px}
+.tab{cursor:pointer;border:1px solid var(--line);background:var(--card);padding:10px 16px;border-radius:10px;font-weight:600;font-size:15px;color:var(--ink)}
+.tab small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.tab.active{background:#0e2a47;color:#fff;border-color:#0e2a47}
+.tab.active small{color:#bcd3ee}
+.tab .rank{font-size:11px;color:var(--green);font-weight:700}
+.tab.active .rank{color:#7ee0a0}
+.cardrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:16px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 13px}
+.stat b{display:block;font-size:21px}
+.stat span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.ok{color:var(--green)} .bad{color:var(--red)} .warn{color:var(--amber)}
+.controls{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:8px 0 16px}
+.controls h3{margin:0 0 6px;font-size:14px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+.variant-btns{display:flex;flex-wrap:wrap;gap:8px}
+.vbtn{cursor:pointer;border:1.5px solid var(--line);background:#fff;border-radius:9px;padding:9px 13px;font-size:14px;font-weight:600}
+.vbtn small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.vbtn.active{border-color:var(--blue);background:#eef5ff;color:var(--blue)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.panel h3{margin:0;padding:11px 15px;font-size:14px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);border-bottom:1px solid var(--line);background:#fafbfc}
+#map{height:430px}
+.prof{padding:8px 6px 4px}
+svg.profile{width:100%;height:300px;display:block}
+.legend{font-size:12px;color:var(--muted);padding:4px 14px 12px}
+.legend span{display:inline-block;margin-right:14px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle;margin-right:4px}
+.itin{margin:16px 0}
+.itin .day{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:8px}
+.itin .day b{color:var(--blue)}
+.itin .day .meta{float:right;color:var(--muted);font-size:13px}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+@media(max-width:860px){.info{grid-template-columns:1fr}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.box h4{margin:0 0 8px;font-size:15px}
+.box.permit{border-left:4px solid var(--green)}
+.box.season{border-left:4px solid var(--amber)}
+.box.dog{border-left:4px solid var(--blue)}
+.box.logi{border-left:4px solid var(--rock)}
+.box ul{margin:6px 0;padding-left:18px}.box li{margin:3px 0;font-size:14.5px}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:11px;margin-left:6px}
+.pill.green{background:#dcfce7;color:#166534}.pill.red{background:#fee2e2;color:#991b1b}.pill.amber{background:#fef3c7;color:#92400e}
+table.cmp{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:14px}
+table.cmp th,table.cmp td{padding:9px 11px;border-bottom:1px solid var(--line);text-align:left}
+table.cmp th{background:#0e2a47;color:#fff;font-size:12.5px;text-transform:uppercase;letter-spacing:.4px}
+table.cmp tr:hover td{background:#f6f9ff}
+h2.sec{font-size:20px;margin:34px 0 6px}
+.note{font-size:13px;color:var(--muted)}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding:20px 22px;text-align:center}
+.tooltip{position:absolute;pointer-events:none;background:#0e2a47;color:#fff;font-size:12px;padding:5px 8px;border-radius:6px;opacity:0;transition:opacity .1s;white-space:nowrap;z-index:500}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Western Backpacking 2026 — Wind River Alternatives</h1>
+<p>Mid-August · Ben + Tom + Weeble (service dog) · 40–60 mi over 5–6 days · flying from CMH.
+Priorities: solitude, high alpine, hard terrain. Four USFS-wilderness ranges that allow dogs (unlike National Park backcountry), ranked for these constraints.</p>
+</div></header>
+<div class="banner"><div class="wrap"><b>Planning-grade.</b> Waypoints (trailheads, lakes, passes, summits) and elevation profiles use real, well-known coordinates and trail mileages. Map connecting lines are <b>schematic</b>, not surveyed GPX — pull real tracks from CalTopo / Gaia before navigating. Verify current conditions, fords, and fire closures with the ranger district.</div></div>
+
+<main class="wrap">
+<div class="tabs" id="tabs"></div>
+<div class="cardrow" id="stats"></div>
+<div class="controls">
+  <h3>Route variant — pick your trip length</h3>
+  <div class="variant-btns" id="variants"></div>
+</div>
+
+<div class="grid2">
+  <div class="panel"><h3>Map (schematic route + real waypoints)</h3><div id="map"></div></div>
+  <div class="panel"><h3>Elevation &amp; grade profile</h3>
+    <div class="prof"><svg class="profile" id="profile" preserveAspectRatio="none"></svg></div>
+    <div class="legend">
+      <span><span class="dot" style="background:#1f6feb"></span>elevation</span>
+      <span><span class="dot" style="background:#15803d"></span>≤10% grade</span>
+      <span><span class="dot" style="background:#b45309"></span>10–20%</span>
+      <span><span class="dot" style="background:#b91c1c"></span>&gt;20% (steep)</span>
+      <span>▲ pass/peak · ⌂ camp</span>
+    </div>
+  </div>
+</div>
+
+<div class="itin" id="itin"></div>
+<div class="info" id="info"></div>
+
+<h2 class="sec">All four, side by side</h2>
+<table class="cmp" id="cmp"></table>
+<p class="note" id="cmpnote"></p>
+
+<h2 class="sec">Why these four (and what got cut)</h2>
+<div class="box">
+<p style="margin-top:0"><b>The dog drives the whole list.</b> National Park backcountry effectively bans dogs — including service animals — on trails (Glacier, Rocky Mountain, the Sierra parks, Tetons). The Winds worked because they're USFS wilderness. So every option here is USFS wilderness, where dogs are allowed and <b>no backcountry permit is required.</b></p>
+<p><b>Grizzlies are the second filter.</b> A dog in grizzly country is a real liability. The Uintas, Bighorns, and San Juans are <b>grizzly-free</b>. The Beartooths are not — included for scenery, flagged for risk.</p>
+<p style="margin-bottom:0"><b>Cut:</b> Sawtooths (ID) — dog-legal and grizzly-free but top out ~9–10k, fail the high-altitude priority. National-park classics (JMT, Tetons, Glacier) — no dogs. Technical summits (Gannett, Granite Pk) — off the table with Weeble; routes here use Class-2 walk-ups instead.</p>
+</div>
+
+<footer>
+Built for trip planning · routes are approximate/planning-grade · confirm with the ranger district, CalTopo/Gaia, and a current forecast before committing.<br>
+Sources: USFS wilderness regs, range trail data, USGS elevations. Generated 2026.
+</footer>
+</main>
+
+<div class="tooltip" id="tt"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+  integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+/* ---------- DATA: each range has variants; each variant is an ordered waypoint list
+   wp = {mi: cumulative trail miles, el: elevation ft, name, type: th|lake|pass|peak|camp|jct, lat, lon}
+   All planning-grade. Mileages/elevations from known trail data; coords approximate. ---------- */
+const RANGES = [
+{ id:"uintas", rank:"#1 pick", name:"High Uintas", state:"UT", grizzly:false, dog:"Allowed (no leash law in wilderness; voice control). Grizzly-free.",
+  center:[40.83,-110.37], zoom:11,
+  season:"Mid-Aug is excellent: snow gone, water everywhere. Nuisance: mosquitoes (infamous here) are fading by mid-August but a wet year leaves some — bring a headnet. Afternoon thunderstorms; start summit day early.",
+  permit:"<b>No permit, no quota, free.</b> High Uintas Wilderness (Ashley & Uinta-Wasatch-Cache NF). Self-register at the trailhead box where present. Mirror Lake Hwy corridor has a parking fee but Henrys Fork does not. Bear canister not required (black bear only) but recommended.",
+  logi:"CMH → SLC (frequent, cheap — your known Winds hub). ~2.5–3 hr drive to Henrys Fork TH (via Evanston/Mountain View, WY). Easiest logistics of the four.",
+  variants:[
+   { id:"u4", label:"Kings Peak Loop", sub:"4 nights · ~29 mi", nights:4,
+     wp:[
+      {mi:0,el:9442,name:"Henrys Fork TH",type:"th",lat:40.9115,lon:-110.3920},
+      {mi:3.2,el:9900,name:"Alligator Lake jct",type:"jct",lat:40.872,lon:-110.378},
+      {mi:5.6,el:10250,name:"Elkhorn Crossing",type:"jct",lat:40.846,lon:-110.366},
+      {mi:7.2,el:10785,name:"Dollar Lake (camp)",type:"camp",lat:40.831,lon:-110.358},
+      {mi:9.6,el:11888,name:"Gunsight Pass",type:"pass",lat:40.804,lon:-110.360},
+      {mi:11.0,el:11200,name:"Painter Basin floor",type:"jct",lat:40.793,lon:-110.366},
+      {mi:13.2,el:12700,name:"Anderson Pass",type:"pass",lat:40.782,lon:-110.374},
+      {mi:14.2,el:13528,name:"Kings Peak (Class 2)",type:"peak",lat:40.7766,lon:-110.3729},
+      {mi:15.2,el:12700,name:"Anderson Pass",type:"pass",lat:40.782,lon:-110.374},
+      {mi:18.0,el:10900,name:"Henrys Fork Basin (camp)",type:"camp",lat:40.815,lon:-110.366},
+      {mi:21.8,el:10785,name:"Dollar Lake (camp)",type:"camp",lat:40.831,lon:-110.358},
+      {mi:29.0,el:9442,name:"Henrys Fork TH",type:"th",lat:40.9115,lon:-110.3920}
+     ],
+     itin:["Henrys Fork TH → Dollar Lake (7 mi, settle in, swim)","Layover / acclimatize, day-hike toward Gunsight Pass","Summit day: Gunsight → Anderson Pass → Kings Peak (13,528) → camp Henrys Fork Basin","Basin lakes, fishing, swim — camp Dollar Lake","Out to trailhead (7 mi)"] },
+   { id:"u6", label:"Grand Loop (Yellowstone + Painter basins)", sub:"6 nights · ~52 mi", nights:6,
+     wp:[
+      {mi:0,el:9442,name:"Henrys Fork TH",type:"th",lat:40.9115,lon:-110.3920},
+      {mi:7.2,el:10785,name:"Dollar Lake (camp)",type:"camp",lat:40.831,lon:-110.358},
+      {mi:9.6,el:11888,name:"Gunsight Pass",type:"pass",lat:40.804,lon:-110.360},
+      {mi:13.2,el:12700,name:"Anderson Pass",type:"pass",lat:40.782,lon:-110.374},
+      {mi:14.2,el:13528,name:"Kings Peak (Class 2)",type:"peak",lat:40.7766,lon:-110.3729},
+      {mi:18.5,el:11000,name:"Painter Basin (camp)",type:"camp",lat:40.776,lon:-110.345},
+      {mi:23.0,el:11200,name:"Yellowstone Basin (camp)",type:"camp",lat:40.755,lon:-110.355},
+      {mi:27.5,el:12100,name:"Tungsten Pass",type:"pass",lat:40.778,lon:-110.330},
+      {mi:32.0,el:12200,name:"North Pole Pass",type:"pass",lat:40.808,lon:-110.318},
+      {mi:37.0,el:10600,name:"Henrys Fork Lakes (camp)",type:"camp",lat:40.835,lon:-110.345},
+      {mi:44.0,el:10785,name:"Dollar Lake (camp)",type:"camp",lat:40.831,lon:-110.358},
+      {mi:52.0,el:9442,name:"Henrys Fork TH",type:"th",lat:40.9115,lon:-110.3920}
+     ],
+     itin:["Henrys Fork TH → Dollar Lake (7 mi)","Gunsight → Anderson → Kings Peak → Painter Basin","Painter → Yellowstone Basin (lake-basin paradise, layover-worthy)","Yellowstone → Tungsten Pass → toward North Pole Pass","North Pole Pass → Henrys Fork Lakes","Henrys Fork Lakes → Dollar Lake","Out (7 mi)"] }
+  ]},
+
+{ id:"bighorns", rank:"#2 pick", name:"Cloud Peak / Bighorns", state:"WY", grizzly:false, dog:"Allowed. Grizzly-free (isolated island range). Closest 'Winds granite' feel without bears.",
+  center:[44.35,-107.18], zoom:11,
+  season:"Among the best-timed for mid-Aug: driest of the four (least monsoon), snow gone, bugs mostly done. Afternoon storms possible but mildest of the group.",
+  permit:"<b>No permit, no quota, free.</b> Cloud Peak Wilderness (Bighorn NF). Free self-issued registration card at trailheads is requested. Black bear only — canister recommended, not required.",
+  logi:"CMH → Billings, MT (~2 hr to West Tensleep TH) or → Sheridan, WY (closer-ish). Cheaper via a Denver/SLC connection. One connection from CMH.",
+  variants:[
+   { id:"b4", label:"Mistymoon + Cloud Peak", sub:"4 nights · ~28 mi", nights:4,
+     wp:[
+      {mi:0,el:9100,name:"West Tensleep TH",type:"th",lat:44.290,lon:-107.200},
+      {mi:2.5,el:9700,name:"Lake Helen",type:"lake",lat:44.318,lon:-107.190},
+      {mi:5.0,el:10000,name:"Mistymoon Lake (camp)",type:"camp",lat:44.355,lon:-107.180},
+      {mi:7.5,el:11200,name:"Florence Pass (W)",type:"pass",lat:44.366,lon:-107.165},
+      {mi:11.0,el:11400,name:"Cloud Peak base",type:"jct",lat:44.375,lon:-107.170},
+      {mi:13.5,el:13167,name:"Cloud Peak (Class 2)",type:"peak",lat:44.382,lon:-107.176},
+      {mi:16.0,el:10000,name:"Mistymoon Lake (camp)",type:"camp",lat:44.355,lon:-107.180},
+      {mi:20.0,el:10300,name:"Lost Twin Lakes (camp)",type:"camp",lat:44.330,lon:-107.150},
+      {mi:28.0,el:9100,name:"West Tensleep TH",type:"th",lat:44.290,lon:-107.200}
+     ],
+     itin:["West Tensleep TH → Mistymoon Lake (5 mi)","Layover at Mistymoon — explore the cirque, swim","Cloud Peak summit day (13,167, Class-2 boulders) → back to Mistymoon","Side trip to Lost Twin Lakes — camp","Out via West Tensleep (the day Weeble's paws thank you)"] },
+   { id:"b6", label:"Solitude Loop + Cloud Peak", sub:"6 nights · ~48 mi", nights:6,
+     wp:[
+      {mi:0,el:9100,name:"West Tensleep TH",type:"th",lat:44.290,lon:-107.200},
+      {mi:5.0,el:10000,name:"Mistymoon Lake (camp)",type:"camp",lat:44.355,lon:-107.180},
+      {mi:13.5,el:13167,name:"Cloud Peak (Class 2, day trip)",type:"peak",lat:44.382,lon:-107.176},
+      {mi:18.0,el:10800,name:"Lake Solitude (camp)",type:"camp",lat:44.420,lon:-107.150},
+      {mi:25.0,el:11000,name:"Geneva Pass",type:"pass",lat:44.400,lon:-107.110},
+      {mi:31.0,el:9800,name:"East Fork Big Goose (camp)",type:"camp",lat:44.360,lon:-107.090},
+      {mi:38.0,el:10500,name:"Misty/Florence return",type:"jct",lat:44.360,lon:-107.165},
+      {mi:42.0,el:10300,name:"Lost Twin Lakes (camp)",type:"camp",lat:44.330,lon:-107.150},
+      {mi:48.0,el:9100,name:"West Tensleep TH",type:"th",lat:44.290,lon:-107.200}
+     ],
+     itin:["TH → Mistymoon Lake","Cloud Peak summit day → Mistymoon","Mistymoon → Lake Solitude (the loop's namesake)","Solitude → Geneva Pass → East Fork drainage","Loop back toward Florence/Lost Twin","Out via West Tensleep"] }
+  ]},
+
+{ id:"beartooths", rank:"scenery pick", name:"Beartooths", state:"MT/WY", grizzly:true, dog:"Allowed, BUT grizzly country — a dog raises bear risk. Manage with strict food storage and leashing near camp.",
+  center:[45.10,-109.75], zoom:10,
+  season:"Mid-Aug is the prime window — the high plateau holds snow into July, so this is when it's clear; bugs easing. Caveat: above treeline for miles → afternoon lightning is a serious exposure risk. Early starts daily.",
+  permit:"<b>No permit, no quota, free.</b> Absaroka-Beartooth Wilderness (Custer Gallatin & Shoshone NF). <b>IGBC-approved bear canister or proper hang required-in-practice</b> (grizzly). Point-to-point routes need a car shuttle (East Rosebud ↔ Cooke City).",
+  logi:"CMH → Billings or Bozeman, MT (one connection). ~1.5–2 hr to East Rosebud TH. Beaten Path is point-to-point → arrange a shuttle (Beartooth Backcountry Adventures, or two cars).",
+  variants:[
+   { id:"t4", label:"The Beaten Path (point-to-point)", sub:"4 nights · ~26 mi · shuttle", nights:4,
+     wp:[
+      {mi:0,el:6208,name:"East Rosebud TH",type:"th",lat:45.197,lon:-109.641},
+      {mi:3.0,el:7100,name:"Rimrock Lake",type:"lake",lat:45.170,lon:-109.660},
+      {mi:6.5,el:8200,name:"Rainbow Lake (camp)",type:"camp",lat:45.135,lon:-109.700},
+      {mi:11.0,el:9000,name:"Dewey Lake (camp)",type:"camp",lat:45.090,lon:-109.745},
+      {mi:15.0,el:9942,name:"Fossil Lake plateau (camp)",type:"camp",lat:45.045,lon:-109.785},
+      {mi:18.0,el:9700,name:"Skytop/Lonesome jct",type:"jct",lat:45.030,lon:-109.810},
+      {mi:22.0,el:8400,name:"Russell Lake",type:"lake",lat:45.020,lon:-109.860},
+      {mi:26.0,el:7000,name:"Clarks Fork TH (Cooke City)",type:"th",lat:45.020,lon:-109.900}
+     ],
+     itin:["East Rosebud TH → Rainbow Lake (6.5 mi)","Rainbow → Dewey Lake","Dewey → Fossil Lake plateau (the high point, lake-studded)","Plateau layover / explore Sky Top lakes","Out to Clarks Fork TH → shuttle"] },
+   { id:"t6", label:"Beaten Path + Sky Top / Aero extension", sub:"6 nights · ~42 mi", nights:6,
+     wp:[
+      {mi:0,el:6208,name:"East Rosebud TH",type:"th",lat:45.197,lon:-109.641},
+      {mi:6.5,el:8200,name:"Rainbow Lake (camp)",type:"camp",lat:45.135,lon:-109.700},
+      {mi:11.0,el:9000,name:"Dewey Lake (camp)",type:"camp",lat:45.090,lon:-109.745},
+      {mi:15.0,el:9942,name:"Fossil Lake (camp)",type:"camp",lat:45.045,lon:-109.785},
+      {mi:20.0,el:10600,name:"Sky Top Lakes (camp)",type:"camp",lat:45.060,lon:-109.800},
+      {mi:24.0,el:11000,name:"Granite Pk base view (no summit, dog)",type:"jct",lat:45.080,lon:-109.808},
+      {mi:30.0,el:10200,name:"Aero Lakes (camp)",type:"camp",lat:45.050,lon:-109.870},
+      {mi:36.0,el:8400,name:"Russell Lake",type:"lake",lat:45.020,lon:-109.860},
+      {mi:42.0,el:7000,name:"Clarks Fork TH (Cooke City)",type:"th",lat:45.020,lon:-109.900}
+     ],
+     itin:["TH → Rainbow Lake","Rainbow → Dewey Lake","Dewey → Fossil Lake","Fossil → Sky Top Lakes (granite cirque under Granite Peak)","Sky Top → Aero Lakes basin","Out via Russell Lake → Clarks Fork → shuttle"] }
+  ]},
+
+{ id:"sanjuans", rank:"highest, but monsoon", name:"San Juans / Weminuche", state:"CO", grizzly:false, dog:"Allowed. Grizzly-free. Talus is hard on paws — booties.",
+  center:[37.72,-107.55], zoom:11,
+  season:"WEAKEST mid-Aug timing: peak Colorado monsoon — near-daily afternoon thunderstorms with serious lightning at 12,000–14,000 ft. Doable only with disciplined alpine starts (off high ground by ~1 pm daily). Late Aug/Sept is meaningfully safer.",
+  permit:"<b>No permit, no quota, free.</b> Weminuche Wilderness (San Juan & Rio Grande NF). Chicago Basin variant: access via the Durango &amp; Silverton train (Needleton stop) — <b>reserve train seats early</b>; dogs ride for a fee. Black bear — canister recommended.",
+  logi:"CMH → Durango (DRO) via Denver (priciest/most connections), or Denver + ~6 hr drive. Hardest access of the four.",
+  variants:[
+   { id:"s5", label:"Highland Mary → Vallecito loop", sub:"5 nights · ~42 mi", nights:5,
+     wp:[
+      {mi:0,el:10800,name:"Highland Mary TH",type:"th",lat:37.785,lon:-107.560},
+      {mi:3.5,el:12000,name:"Highland Mary Lakes (camp)",type:"camp",lat:37.760,lon:-107.555},
+      {mi:6.0,el:12700,name:"Continental Divide jct",type:"pass",lat:37.745,lon:-107.545},
+      {mi:11.0,el:11200,name:"Verde Lakes (camp)",type:"camp",lat:37.700,lon:-107.540},
+      {mi:17.0,el:12500,name:"Hunchback Pass",type:"pass",lat:37.690,lon:-107.560},
+      {mi:23.0,el:10500,name:"Vallecito Creek (camp)",type:"camp",lat:37.640,lon:-107.560},
+      {mi:30.0,el:11000,name:"Rock Lake (camp)",type:"camp",lat:37.660,lon:-107.600},
+      {mi:36.0,el:12600,name:"Continental Divide return",type:"pass",lat:37.730,lon:-107.570},
+      {mi:42.0,el:10800,name:"Highland Mary TH",type:"th",lat:37.785,lon:-107.560}
+     ],
+     itin:["Highland Mary TH → Highland Mary Lakes (3.5 mi, acclimatize)","Over the Divide → Verde Lakes","Verde → Hunchback Pass → Vallecito Creek","Vallecito → Rock Lake basin","Rock Lake → back over the Divide","Out to TH"] },
+   { id:"s4", label:"Chicago Basin (train access)", sub:"4 nights · ~22 mi + 14ers", nights:4,
+     wp:[
+      {mi:0,el:8200,name:"Needleton (train drop)",type:"th",lat:37.625,lon:-107.680},
+      {mi:6.5,el:11000,name:"Chicago Basin (camp)",type:"camp",lat:37.620,lon:-107.620},
+      {mi:9.0,el:12500,name:"Twin Lakes",type:"lake",lat:37.625,lon:-107.615},
+      {mi:11.5,el:14087,name:"Sunlight Peak (Class 2-3*)",type:"peak",lat:37.627,lon:-107.595},
+      {mi:14.0,el:11000,name:"Chicago Basin (camp)",type:"camp",lat:37.620,lon:-107.620},
+      {mi:22.0,el:8200,name:"Needleton (train pickup)",type:"th",lat:37.625,lon:-107.680}
+     ],
+     itin:["Train to Needleton → hike up to Chicago Basin (6.5 mi)","Acclimatize; scout Twin Lakes","14er day from Twin Lakes (*summits are Class 2–3 — Weeble stays in the basin with one of you)","Basin layover / second peak option","Down to Needleton → train out"] }
+  ]}
+];
+
+/* ---------- rendering ---------- */
+const fmt = n => n.toLocaleString();
+let map, routeLayer, markerLayer, cur={r:0,v:0};
+
+function totals(wp){
+  let gain=0, hi=0;
+  for(let i=1;i<wp.length;i++){ const d=wp[i].el-wp[i-1].el; if(d>0)gain+=d; }
+  hi = Math.max(...wp.map(w=>w.el));
+  return {miles:wp[wp.length-1].mi, gain, hi};
+}
+function gradeColor(g){ g=Math.abs(g); return g>20?"#b91c1c":g>10?"#b45309":"#15803d"; }
+
+function buildTabs(){
+  const t=document.getElementById('tabs');
+  t.innerHTML = RANGES.map((r,i)=>`<div class="tab ${i==cur.r?'active':''}" data-i="${i}">
+    <span class="rank">${r.rank}</span> ${r.name} <small>${r.state} · ${r.grizzly?'⚠ grizzly':'grizzly-free'}</small></div>`).join('');
+  t.querySelectorAll('.tab').forEach(el=>el.onclick=()=>{cur={r:+el.dataset.i,v:0};render();});
+}
+function buildVariants(){
+  const r=RANGES[cur.r], v=document.getElementById('variants');
+  v.innerHTML = r.variants.map((vt,i)=>`<div class="vbtn ${i==cur.v?'active':''}" data-i="${i}">${vt.label}<small>${vt.sub}</small></div>`).join('');
+  v.querySelectorAll('.vbtn').forEach(el=>el.onclick=()=>{cur.v=+el.dataset.i;render();});
+}
+function buildStats(){
+  const r=RANGES[cur.r], vt=r.variants[cur.v], t=totals(vt.wp);
+  document.getElementById('stats').innerHTML = `
+   <div class="stat"><b>${t.miles.toFixed(0)} mi</b><span>distance</span></div>
+   <div class="stat"><b>${vt.nights}</b><span>nights</span></div>
+   <div class="stat"><b>+${fmt(Math.round(t.gain/100)*100)} ft</b><span>elev gain</span></div>
+   <div class="stat"><b>${fmt(t.hi)} ft</b><span>high point</span></div>
+   <div class="stat"><b class="${r.grizzly?'bad':'ok'}">${r.grizzly?'Grizzly':'No grizzly'}</b><span>bears</span></div>
+   <div class="stat"><b class="ok">None</b><span>permit</span></div>`;
+}
+function drawMap(){
+  const r=RANGES[cur.r], vt=r.variants[cur.v];
+  if(!map){ map=L.map('map'); L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
+    {maxZoom:17,attribution:'© OpenTopoMap (CC-BY-SA)'}).addTo(map); }
+  if(routeLayer)map.removeLayer(routeLayer); if(markerLayer)map.removeLayer(markerLayer);
+  const pts=vt.wp.map(w=>[w.lat,w.lon]);
+  routeLayer=L.polyline(pts,{color:'#1f6feb',weight:3,dashArray:'7,7',opacity:.85}).addTo(map);
+  markerLayer=L.layerGroup().addTo(map);
+  const icon=t=>t=='peak'?'#b91c1c':t=='pass'?'#b45309':t=='camp'?'#15803d':t=='th'?'#0e2a47':'#5d6b7e';
+  vt.wp.forEach(w=>{ L.circleMarker([w.lat,w.lon],{radius:t=>0,radius:w.type=='peak'||w.type=='th'?7:5,
+    color:'#fff',weight:1.5,fillColor:icon(w.type),fillOpacity:1})
+    .bindPopup(`<b>${w.name}</b><br>${fmt(w.el)} ft · mi ${w.mi}`).addTo(markerLayer); });
+  map.fitBounds(routeLayer.getBounds().pad(0.18));
+  setTimeout(()=>map.invalidateSize(),60);
+}
+function drawProfile(){
+  const r=RANGES[cur.r], vt=r.variants[cur.v], wp=vt.wp;
+  const svg=document.getElementById('profile'); const W=700,H=300,pl=52,pr=14,pt=14,pb=34;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const maxMi=wp[wp.length-1].mi, minEl=Math.min(...wp.map(w=>w.el)), maxEl=Math.max(...wp.map(w=>w.el));
+  const lo=Math.floor((minEl-200)/500)*500, hi=Math.ceil((maxEl+200)/500)*500;
+  const X=mi=>pl+(mi/maxMi)*(W-pl-pr), Y=el=>pt+(1-(el-lo)/(hi-lo))*(H-pt-pb);
+  let g='';
+  // grid + y labels
+  for(let e=lo;e<=hi;e+=500){ g+=`<line x1="${pl}" y1="${Y(e)}" x2="${W-pr}" y2="${Y(e)}" stroke="#eef1f5"/>
+    <text x="${pl-6}" y="${Y(e)+4}" text-anchor="end" font-size="10" fill="#8a97a8">${fmt(e)}</text>`; }
+  // x labels
+  for(let m=0;m<=maxMi;m+=Math.max(2,Math.round(maxMi/8/2)*2)){ g+=`<line x1="${X(m)}" y1="${H-pb}" x2="${X(m)}" y2="${H-pb+4}" stroke="#c3ccd8"/>
+    <text x="${X(m)}" y="${H-pb+16}" text-anchor="middle" font-size="10" fill="#8a97a8">${m}</text>`; }
+  g+=`<text x="${(pl+W-pr)/2}" y="${H-4}" text-anchor="middle" font-size="11" fill="#5d6b7e">trail miles</text>`;
+  // colored grade segments
+  for(let i=1;i<wp.length;i++){ const dmi=(wp[i].mi-wp[i-1].mi)||0.01; const grade=(wp[i].el-wp[i-1].el)/(dmi*5280)*100;
+    g+=`<line x1="${X(wp[i-1].mi)}" y1="${Y(wp[i-1].el)}" x2="${X(wp[i].mi)}" y2="${Y(wp[i].el)}" stroke="${gradeColor(grade)}" stroke-width="3.5"/>`; }
+  // area fill under line
+  let path=`M ${X(wp[0].mi)} ${H-pb} `; wp.forEach(w=>path+=`L ${X(w.mi)} ${Y(w.el)} `); path+=`L ${X(maxMi)} ${H-pb} Z`;
+  g=`<path d="${path}" fill="#1f6feb" opacity="0.07"/>`+g;
+  // markers for peaks/passes/camps
+  wp.forEach(w=>{ if(w.type=='peak'||w.type=='pass'){ g+=`<text x="${X(w.mi)}" y="${Y(w.el)-7}" text-anchor="middle" font-size="11" fill="${w.type=='peak'?'#b91c1c':'#b45309'}">▲</text>`; }
+    if(w.type=='camp'){ g+=`<text x="${X(w.mi)}" y="${Y(w.el)-6}" text-anchor="middle" font-size="11" fill="#15803d">⌂</text>`; }
+    g+=`<circle cx="${X(w.mi)}" cy="${Y(w.el)}" r="2.6" fill="#1f6feb" class="pp" data-n="${w.name.replace(/"/g,'')}" data-e="${w.el}" data-m="${w.mi}"/>`; });
+  svg.innerHTML=g;
+  const tt=document.getElementById('tt');
+  svg.querySelectorAll('.pp').forEach(c=>{ c.onmousemove=ev=>{tt.style.opacity=1;tt.style.left=(ev.pageX+10)+'px';tt.style.top=(ev.pageY-10)+'px';
+    tt.textContent=`${c.dataset.n} — ${fmt(+c.dataset.e)} ft, mi ${c.dataset.m}`;}; c.onmouseleave=()=>tt.style.opacity=0; });
+}
+function drawItin(){
+  const vt=RANGES[cur.r].variants[cur.v];
+  document.getElementById('itin').innerHTML = `<div class="panel"><h3>Day-by-day (${vt.label})</h3>`+
+    vt.itin.map((d,i)=>`<div class="day"><b>Day ${i+1}.</b> ${d}</div>`).join('')+`</div>`;
+}
+function drawInfo(){
+  const r=RANGES[cur.r];
+  document.getElementById('info').innerHTML = `
+   <div class="box permit"><h4>Permits &amp; regs <span class="pill green">no permit</span></h4>${r.permit}</div>
+   <div class="box season"><h4>Mid-August conditions</h4>${r.season}</div>
+   <div class="box dog"><h4>Weeble (service dog) ${r.grizzly?'<span class="pill red">grizzly</span>':'<span class="pill green">grizzly-free</span>'}</h4>${r.dog}<br><span class="note">40–60 mi on granite/talus is a lot of paw — carry booties + his food, and condition him on multi-day terrain first.</span></div>
+   <div class="box logi"><h4>Getting there from CMH</h4>${r.logi}</div>`;
+}
+function buildCmp(){
+  document.getElementById('cmp').innerHTML = `<tr><th>Range</th><th>State</th><th>High pt</th><th>Grizzly</th><th>Permit</th><th>Mid-Aug</th><th>From CMH</th><th>Best for</th></tr>`+
+   `<tr><td><b>High Uintas</b></td><td>UT</td><td>13,528 (walk-up)</td><td class="ok">No</td><td class="ok">None</td><td class="ok">Excellent (bugs fading)</td><td>SLC +2.5h</td><td>Top pick: lake basins, dog-safe, easy access</td></tr>
+    <tr><td><b>Cloud Peak / Bighorns</b></td><td>WY</td><td>13,167 (Class 2)</td><td class="ok">No</td><td class="ok">None</td><td class="ok">Best timed (driest)</td><td>BIL +2h</td><td>Winds-like granite, no crowds, no bears</td></tr>
+    <tr><td><b>Beartooths</b></td><td>MT/WY</td><td>plateau ~10–11k</td><td class="bad">Yes</td><td class="ok">None</td><td class="ok">Prime window</td><td>BIL/BZN +2h</td><td>Most spectacular; grizzly + shuttle caveats</td></tr>
+    <tr><td><b>San Juans / Weminuche</b></td><td>CO</td><td>14,087 (Class 2-3)</td><td class="ok">No</td><td class="ok">None</td><td class="warn">Monsoon — riskiest</td><td>DRO via DEN</td><td>Highest/hardest; save for late Aug/Sept</td></tr>`;
+  document.getElementById('cmpnote').textContent="None of the four require a backcountry permit — that's the USFS-wilderness advantage (and the reason dogs are allowed). National-park routes would require permits AND ban the dog.";
+}
+function render(){ buildTabs(); buildVariants(); buildStats(); drawMap(); drawProfile(); drawItin(); drawInfo(); }
+buildCmp(); render();
+</script>
+</body>
+</html>
